@@ -5,6 +5,7 @@ import json
 import json5
 import asyncio
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
 
 from agent import WebWalker
 from qwen_agent.tools.base import BaseTool, register_tool
@@ -15,6 +16,9 @@ from utils import *  # 假设 get_info, process_url, get_content_between_a_b 等
 # 这个全局变量用于在工具和主逻辑之间共享状态，替代了 Streamlit UI 的多列布局
 # 注意：在多线程或异步环境中，这种全局变量共享方式需要谨慎处理
 GLOBAL_DATA = {}
+
+# 加载 .env 文件中的环境变量
+load_dotenv()
 
 # 1. LLM 配置 (从环境变量加载)
 if 'DASHSCOPE_API_KEY' not in os.environ and 'OPENAI_API_KEY' not in os.environ:
@@ -167,10 +171,6 @@ def run_web_walker(website: str, query: str, max_rounds: int = 10):
     print(f"🌐 Initial Visit: {website}")
 
     html, markdown, screenshot = asyncio.run(get_info(website))
-    if screenshot:
-        with open("images/step_0.png", "wb") as f:
-            f.write(base64.b64decode(screenshot))
-        print("📸 Screenshot saved to: images/step_0.png")
 
     # --- 构建初始 Prompt ---
     buttons = extract_links_with_text(html)
