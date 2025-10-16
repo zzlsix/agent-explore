@@ -1,14 +1,13 @@
-import base64
-import os
-import re
-import json
-import json5
 import asyncio
+import json
+import os
+
+import json5
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
+from qwen_agent.tools.base import BaseTool, register_tool
 
 from agent import WebWalker
-from qwen_agent.tools.base import BaseTool, register_tool
 from utils import *  # 假设 get_info, process_url, get_content_between_a_b 等在这里
 
 # --- 全局变量和工具定义 ---
@@ -113,20 +112,6 @@ class VisitPage(BaseTool):
                 html, markdown, screenshot = asyncio.run(get_info(url))
 
                 print(f"🌐 Now Visiting: {url}")
-                # 可以在这里保存截图，但不再显示它
-                if screenshot:
-                    image_folder = "images/"
-                    if not os.path.exists(image_folder):
-                        os.makedirs(image_folder)
-
-                    # 使用一个全局计数器来命名图片
-                    if 'image_index' not in GLOBAL_DATA:
-                        GLOBAL_DATA['image_index'] = 0
-                    GLOBAL_DATA['image_index'] += 1
-                    img_path = os.path.join(image_folder, f"step_{GLOBAL_DATA['image_index']}.png")
-                    with open(img_path, "wb") as f:
-                        f.write(base64.b64decode(screenshot))
-                    print(f"📸 Screenshot saved to: {img_path}")
 
                 # 准备返回给LLM的观察结果
                 response_buttons = extract_links_with_text(html)
